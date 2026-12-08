@@ -1,12 +1,11 @@
-import {Plugin, type TFile} from 'obsidian';
-import {fountainPlugin} from './editor/plugin.js';
+import {Plugin} from 'obsidian';
+import {fountainPlugin, refreshEditors} from './editor/plugin.js';
 import {
 	DEFAULT_SETTINGS,
 	type FountainEditorSettings,
 	FountainEditorSettingTab,
 	setFixThemeState,
 } from './settings.js';
-import {onMetadataChanged, updateClass} from './tracker.js';
 
 export default class FountainPlugin extends Plugin {
 	settings: FountainEditorSettings = DEFAULT_SETTINGS;
@@ -25,19 +24,12 @@ export default class FountainPlugin extends Plugin {
 		/* ------------------------ editor extension ---------------------------- */
 
 		// this.registerEditorExtension(fountainPlugin);
-		this.registerEditorExtension(fountainPlugin(this.settings));
+		this.registerEditorExtension(fountainPlugin(this.app, this.settings));
 
-		// Ensure `fountain` class is added to relevant leaves
-		this.app.workspace.on('active-leaf-change', () => {
-			updateClass(this.app);
-		});
-		this.app.workspace.on('file-open', () => {
-			updateClass(this.app);
-		});
-		this.app.metadataCache.on('changed', (file: TFile) => {
-			onMetadataChanged(this.app, file);
-		});
-		updateClass(this.app);
+		// Each editor decides for its own file; these events only tell them to re-check
+		this.registerEvent(this.app.workspace.on('active-leaf-change', refreshEditors));
+		this.registerEvent(this.app.workspace.on('file-open', refreshEditors));
+		this.registerEvent(this.app.metadataCache.on('changed', refreshEditors));
 	}
 
 	async loadSettings() {
@@ -52,11 +44,6 @@ export default class FountainPlugin extends Plugin {
 	}
 
 	onunload() {
-		this.app.metadataCache.off('changed', file => {
-			onMetadataChanged(this.app, file as TFile);
-		});
-		updateClass(this.app);
-
 		// Remove the classname when the plugin is unloaded
 		setFixThemeState.remove();
 	}
