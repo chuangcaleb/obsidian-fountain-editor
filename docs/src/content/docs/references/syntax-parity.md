@@ -85,6 +85,14 @@ There is the use case of indented Action blocks, e.g. in the script, an address 
 
 ![indented action](../../../assets/indented-action.png)
 
+### Reading View and PDF export
+
+The table above describes the editor. Reading View and Obsidian's "Export to PDF" use the same detection, with these differences:
+
+- Syntax characters (`.`, `!`, `@`, `~`, `=`, `>`, `<`) are removed, not just hidden.
+- [Boneyard](https://fountain.io/syntax/#boneyard) content is hidden.
+- [Page Breaks](https://fountain.io/syntax/#page-breaks) show as a dashed line, and start a new page in the exported PDF.
+
 ### Unhandled cases are still valid Fountain
 
 Note that while a formatting may not be handled by the plugin, and the styling may be missing or weird — it can still be typed out in plaintext, and external tools can still read it if it is used correctly!

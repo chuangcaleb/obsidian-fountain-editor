@@ -1,6 +1,6 @@
 # Project Overview
 
-**Obsidian Fountain Editor** is a community plugin for [Obsidian](https://obsidian.md) that provides syntax highlighting and formatting for [Fountain](https://fountain.io) screenplay markup directly in the Obsidian editor. It integrates with CodeMirror 6 (Obsidian's underlying editor) to apply line-level decorations and CSS tokens, giving screenwriters a visual editing experience comparable to dedicated screenplay software.
+**Obsidian Fountain Editor** is a community plugin for [Obsidian](https://obsidian.md) that provides syntax highlighting and formatting for [Fountain](https://fountain.io) screenplay markup directly in the Obsidian editor. It integrates with CodeMirror 6 (Obsidian's underlying editor) to apply line-level decorations and CSS tokens, giving screenwriters a visual editing experience comparable to dedicated screenplay software. A Markdown post processor applies the same formatting in Reading Mode and in Obsidian's PDF export.
 
 ## Project Links
 
@@ -41,6 +41,9 @@ User (Obsidian)
    │
    ├─ Decorations Builder (src/editor/decorations.ts)
    │     └─ Line-by-line tokenizer → builds DecorationSet
+   │
+   ├─ Reading Mode Post Processor (src/reading/postprocessor.ts)
+   │     └─ Same tokenizer → classes on rendered HTML (Reading Mode, PDF export)
    │
    └─ Styles (src/styles/)
          └─ CSS variables & classes for syntax tokens
