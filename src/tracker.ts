@@ -1,12 +1,4 @@
-import { type App, MarkdownView, type Plugin, type TFile } from 'obsidian';
-import { updateFileState } from './editor/plugin';
-
-export function onMetadataChanged(app: App, file: TFile) {
-	const activeFile = getActiveMarkdownFile(app);
-	if (activeFile?.path === file.path) {
-		updateClass(app);
-	}
-}
+import { type Plugin, type TFile } from 'obsidian';
 
 export function isFountainFile(file: TFile, app: Plugin['app']): boolean {
 	if (file.extension === 'fountain' || file.basename.endsWith('.fountain')) {
@@ -29,34 +21,4 @@ export function isFountainFile(file: TFile, app: Plugin['app']): boolean {
 	}
 
 	return false;
-}
-
-export function updateClass(app: App) {
-	const file = getActiveMarkdownFile(app);
-	if (!file) {
-		toggleClass(app, false);
-		return;
-	}
-
-	if (isFountainFile(file, app)) {
-		toggleClass(app, true);
-		return;
-	}
-
-	toggleClass(app, false);
-}
-
-function toggleClass(app: App, add: boolean) {
-	const view = app.workspace.getActiveViewOfType(MarkdownView);
-	const entryPoint = view?.containerEl.querySelector('.node-insert-event');
-
-	updateFileState({app, hasTag: add});
-	if (entryPoint) {
-		entryPoint.classList.toggle('fountain', add);
-	}
-}
-
-function getActiveMarkdownFile(app: App): TFile | undefined {
-	const view = app.workspace.getActiveViewOfType(MarkdownView);
-	return view?.file ?? undefined;
 }

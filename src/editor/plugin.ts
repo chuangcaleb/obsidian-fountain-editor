@@ -1,4 +1,4 @@
-import {type Extension, StateEffect, StateField} from '@codemirror/state';
+import {type Extension} from '@codemirror/state';
 import {
 	Decoration,
 	type DecorationSet,
@@ -7,80 +7,84 @@ import {
 	ViewPlugin,
 	type ViewUpdate,
 } from '@codemirror/view';
-import {type App, MarkdownView} from 'obsidian';
+import {type App, editorInfoField} from 'obsidian';
 import {type FountainEditorSettings} from '../settings.js';
+import {isFountainFile} from '../tracker.js';
 import {buildDecorations} from './decorations.js';
 
 /* ------------------------------------ - ----------------------------------- */
 
-const updateIsFountainState = StateEffect.define<boolean>();
+// Every live editor, including embedded ones that are not a MarkdownView
+const openEditors = new Set<EditorView>();
 
-const isFountainStateField = StateField.define<boolean>({
-	create() {
-		return false;
-	},
-	update(value, tr) {
-		for (const effect of tr.effects) {
-			if (effect.is(updateIsFountainState)) {
-				return effect.value;
-			}
-		}
-
-		return value;
-	},
-});
-
-export function updateFileState({app, hasTag}: {app: App; hasTag: boolean}) {
-	const markdownView = app.workspace.getActiveViewOfType(MarkdownView);
-	if (!markdownView || !('cm' in markdownView.editor)) {
-		return;
+// An empty transaction makes each editor re-check its own file
+export function refreshEditors() {
+	for (const view of openEditors) {
+		view.dispatch({});
 	}
-
-	const cmEditor = markdownView.editor.cm as EditorView;
-	cmEditor.dispatch({effects: updateIsFountainState.of(hasTag)});
 }
 
 /* ------------------------------------ - ----------------------------------- */
 
 class FountainPlugin implements PluginValue {
-	decorations: DecorationSet;
+	decorations: DecorationSet = Decoration.none;
+	private isFountain = false;
+
 	constructor(
-		view: EditorView,
+		private readonly view: EditorView,
+		private readonly app: App,
 		private readonly settings: FountainEditorSettings,
 	) {
-		this.decorations = view.state.field(isFountainStateField)
-			? buildDecorations(view, isFountainStateField, settings)
-			: Decoration.none;
+		openEditors.add(view);
+		this.checkFile();
+		this.build();
 	}
 
 	update(update: ViewUpdate) {
-		const shouldBuildDecorations
-			= update.docChanged
-				|| update.viewportChanged
-				|| update.startState.field(isFountainStateField)
-				!== update.state.field(isFountainStateField);
+		const wasFountain = this.isFountain;
+		this.checkFile();
 
-		if (shouldBuildDecorations) {
-			this.decorations = buildDecorations(
-				update.view,
-				isFountainStateField,
-				this.settings,
-			);
+		if (
+			update.docChanged
+			|| update.viewportChanged
+			|| wasFountain !== this.isFountain
+		) {
+			this.build();
 		}
 	}
 
-	// Destroy() {}
+	destroy() {
+		openEditors.delete(this.view);
+		this.sourceView()?.classList.remove('fountain');
+	}
+
+	private sourceView() {
+		return this.view.dom.closest('.markdown-source-view');
+	}
+
+	private checkFile() {
+		const file = this.view.state.field(editorInfoField, false)?.file;
+		this.isFountain = Boolean(file && isFountainFile(file, this.app));
+		this.sourceView()?.classList.toggle('fountain', this.isFountain);
+	}
+
+	private build() {
+		this.decorations = this.isFountain
+			? buildDecorations(this.view, this.settings)
+			: Decoration.none;
+	}
 }
 
-export function fountainPlugin(settings: FountainEditorSettings): Extension {
-	const plugin = ViewPlugin.fromClass(
+export function fountainPlugin(
+	app: App,
+	settings: FountainEditorSettings,
+): Extension {
+	return ViewPlugin.fromClass(
 		class extends FountainPlugin {
 			constructor(view: EditorView) {
-				super(view, settings);
+				super(view, app, settings);
 			}
 		},
 		{decorations: value => value.decorations},
 	);
-
-	return [isFountainStateField, plugin];
 }

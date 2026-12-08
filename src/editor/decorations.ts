@@ -1,4 +1,4 @@
-import {RangeSetBuilder, type StateField} from '@codemirror/state';
+import {RangeSetBuilder} from '@codemirror/state';
 import {
 	Decoration,
 	type DecorationSet,
@@ -14,15 +14,8 @@ import {
 
 export function buildDecorations(
 	view: EditorView,
-	isFountainStateField: StateField<boolean>,
 	settings: FountainEditorSettings,
 ): DecorationSet {
-	const isFountain = view.state.field(isFountainStateField, false);
-
-	if (!isFountain) {
-		return Decoration.none;
-	}
-
 	const builder = new RangeSetBuilder<Decoration>();
 
 	function markDeco(start: number, end: number, className: string) {
