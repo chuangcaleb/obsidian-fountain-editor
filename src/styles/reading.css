@@ -1,0 +1,69 @@
+/* Reading Mode: classes are set by src/reading/postprocessor.ts */
+
+.markdown-preview-view .fountain-reading {
+	max-width: var(--fountain-line-width);
+	font-family: var(--fountain-font-family);
+
+	.fountain-line {
+		display: block;
+	}
+
+	.fountain-scene-heading {
+		font-weight: var(--font-bold);
+	}
+
+	.fountain-parenthetical,
+	.fountain-character-extension,
+	.fountain-lyrics {
+		font-style: italic;
+	}
+
+	.fountain-centered {
+		font-weight: var(--font-bold);
+		text-align: center;
+	}
+
+	.fountain-synopsis {
+		font-family: var(--font-text);
+	}
+
+	.fountain-transition {
+		font-weight: var(--font-bold);
+		text-align: right;
+	}
+
+	.fountain-character,
+	.fountain-dialogue,
+	.fountain-lyrics,
+	.fountain-parenthetical {
+		margin-inline: auto;
+	}
+
+	.fountain-character {
+		width: var(--fountain-character-line-width);
+	}
+
+	.fountain-lyrics,
+	.fountain-dialogue {
+		width: var(--fountain-dialogue-line-width);
+	}
+
+	.fountain-parenthetical {
+		width: var(--fountain-parenthetical-line-width);
+	}
+
+	.fountain-boneyard,
+	.fountain-formatting-boneyard-start,
+	.fountain-formatting-boneyard-end {
+		display: none;
+	}
+
+	.fountain-page-break {
+		border-top: 1px dashed var(--text-faint);
+		break-after: page;
+	}
+}
+
+.markdown-preview-view .fountain-boneyard-block {
+	display: none;
+}

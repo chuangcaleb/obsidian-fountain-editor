@@ -45,13 +45,13 @@ _Avoid_: Heading, divider
 **Synopsis**: Summary note prefixed with `=`. Not screenplay output. Acts as Escape Hatch.
 _Avoid_: Summary, annotation
 
-**Boneyard**: Multi-line comment block delimited by `/*` `*/`. Content rendered faint.
+**Boneyard**: Multi-line comment block delimited by `/*` `*/`. Content rendered faint in the editor, hidden in Reading Mode and PDF Export.
 _Avoid_: Block comment
 
 **Comment Block**: Obsidian-flavoured comment delimited by `%%`. Content skipped entirely by parser. No nesting. No escape.
 _Avoid_: Obsidian comment, percent comment
 
-**Page Break**: Forced page separator, 3+ `=` characters. Not formatted.
+**Page Break**: Forced page separator, 3+ `=` characters. Not formatted in the editor. Dashed rule in Reading Mode; starts a new page in PDF Export.
 _Avoid_: Page separator
 
 **Title Page**: Key:value metadata at document start per Fountain spec. No plugin styling.
@@ -82,7 +82,7 @@ _Avoid_: Parser state
 **Fountain Marker**: Signal activating Fountain formatting. Three methods: `.fountain.md` extension, frontmatter `tags: fountain`, frontmatter `cssclasses: fountain`.
 _Avoid_: Fountain flag
 
-**Fountain Active**: Per-editor boolean controlling decoration build. CSS class `fountain` on `.markdown-source-view` when true.
+**Fountain Active**: Per-editor boolean controlling decoration build. CSS class `fountain` on `.markdown-source-view` when true. Reading Mode does not use it: the post processor checks the file itself and puts `fountain-reading` on each block it formats.
 
 ## Design Principles
 
@@ -114,8 +114,11 @@ _Avoid_: Alerts
 
 **Strip Blockquotes**: Removing `>` lines before PDF export. Required when using blockquote annotations.
 
-**Reading Mode**: Obsidian's non-editable preview. No plugin formatting.
+**Reading Mode**: Obsidian's non-editable preview. Formatted by a Markdown post processor, not by CM6 decorations. Syntax characters are removed from the rendered output, not hidden.
 _Avoid_: Preview mode
+
+**PDF Export**: Obsidian's built-in "Export to PDF". Runs the same post processor as Reading Mode, but once for the whole document and without section info.
+_Avoid_: Print
 
 ## Flagged Ambiguities
 

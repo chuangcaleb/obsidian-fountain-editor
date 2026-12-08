@@ -1,5 +1,6 @@
 import {Plugin, type TFile} from 'obsidian';
 import {fountainPlugin} from './editor/plugin.js';
+import {fountainPostProcessor} from './reading/postprocessor.js';
 import {
 	DEFAULT_SETTINGS,
 	type FountainEditorSettings,
@@ -26,6 +27,10 @@ export default class FountainPlugin extends Plugin {
 
 		// this.registerEditorExtension(fountainPlugin);
 		this.registerEditorExtension(fountainPlugin(this.settings));
+
+		/* -------------------------- reading mode ------------------------------ */
+
+		this.registerMarkdownPostProcessor(fountainPostProcessor(this.app, this.settings));
 
 		// Ensure `fountain` class is added to relevant leaves
 		this.app.workspace.on('active-leaf-change', () => {

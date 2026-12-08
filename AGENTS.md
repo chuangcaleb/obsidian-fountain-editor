@@ -10,14 +10,14 @@ When starting a new task, load only the context files relevant to your work.
 
 | File | Focus | Tokens (cl100k_base) |
 |---|---|---|
-| `00-project.md` | Project overview, purpose, tech stack, architecture | ~488 |
+| `00-project.md` | Project overview, purpose, tech stack, architecture | ~560 |
 | `01-setup.md` | Prerequisites, install, dev watch mode | ~212 |
-| `02-structure.md` | Directory layout, key files & roles, config files | ~970 |
-| `03-concepts.md` | Token types, decoration pipeline, CM6/API primer, rationale, gotchas | ~1400 |
+| `02-structure.md` | Directory layout, key files & roles, config files | ~1070 |
+| `03-concepts.md` | Token types, decoration pipeline, Reading Mode & PDF export pipeline, CM6/API primer, rationale, gotchas | ~1860 |
 | `04-workflow.md` | Coding standards, commands, CI/CD, contribution guide, gotchas | ~878 |
 | `05-tasks.md` | Step-by-step dev tasks, gotchas | ~947 |
 | `06-troubleshooting.md` | Common issues, debugging tips, anti-patterns | ~985 |
-| `CONTEXT.md` | Domain glossary, design principles, flagged ambiguities, ADR refs | ~1200 |
+| `CONTEXT.md` | Domain glossary, design principles, flagged ambiguities, ADR refs | ~1300 |
 | `adr/001-wikilink-override.md` | ADR: Fountain Notes overridden by Obsidian wikilinks | ~80 |
 
 ---
@@ -48,7 +48,7 @@ Please load `00-project.md` and `03-concepts.md` to understand the project and i
 - **Add new files as needed** — if a topic becomes large enough to warrant its own file, create a new numbered file and update this router.
 - **Keep the token estimates in the table above realistic** — rough estimates help agents decide which files to load.
 
-*Last updated: 2026-05-27*
+*Last updated: 2026-12-08*
 *This file is agent-agnostic and compatible with any AI coding assistant.*
 
 ---

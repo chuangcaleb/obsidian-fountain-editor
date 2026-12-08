@@ -95,6 +95,39 @@ Create a note and use **one** of these:
 - Classes: `cm-fountain-scene-heading`, `cm-fountain-character`, etc.
 - Settings-controlled overrides in `options.css`.
 
+## Reading Mode & PDF Export Pipeline
+
+Reading Mode has no CM6. Obsidian renders Markdown to HTML first, then calls `fountainPostProcessor` (`src/reading/postprocessor.ts`), registered with `registerMarkdownPostProcessor` in `main.ts`.
+
+### Reading Mode (one call per rendered block)
+
+1. `isFountainFile()` on `ctx.sourcePath`. Not Fountain → return.
+2. `ctx.getSectionInfo(el)` gives the full source text and the block's line range.
+3. Tokenize the **whole** source with `getLineFormat()` (same tokenizer as the editor; cached per source text), then slice the block's lines.
+4. `formatBlock()`:
+   - All lines Boneyard → `fountain-boneyard-block` on the block (hidden).
+   - `<p>`: split child nodes on `<br>`. One group per source line. Wrap each group in `<span class="fountain-line fountain-{token}">`.
+   - `<blockquote><p>`: only when every line is Centered Text or Transition, replace the blockquote with its `<p>`. Otherwise it is a real blockquote; leave it.
+   - `trimMarkers()` removes syntax characters from text nodes (`.` `!` `@` `~` `= ` leading, `<` trailing, all of `===`) and wraps a Character Extension in `fountain-character-extension`.
+5. Formatted blocks get `fountain-reading`. CSS in `src/styles/reading.css`.
+
+### PDF Export (one call for the whole document)
+
+Obsidian's "Export to PDF" calls the post processor once. `el` is `.markdown-preview-view` inside `.print`, and `getSectionInfo()` returns `null`. `formatExport()` then:
+
+1. Takes `metadataCache.getFileCache(file).sections` (type + line range per block).
+2. Takes the children of `el` that are a `<div>` wrapping one block. A bare element (the note title `<h1>`) has no source and is skipped.
+3. Pairs the two lists in order. If counts or types differ, it formats **nothing** and logs `[fountain] export: rendered blocks do not match sections` with both lists.
+4. Runs the same `formatBlock()` per pair.
+
+### Gotchas
+
+- Rendered lines must map 1:1 to source lines. If not (e.g. Obsidian's "Strict line breaks" setting merges lines), the paragraph is left untouched and gets `data-fountain-mismatch="{rendered}/{source}"`. Count with `document.querySelectorAll('[data-fountain-mismatch]')`.
+- Only `<p>` and single-purpose `<blockquote>` blocks are formatted. `===` directly under a text line becomes a Markdown setext heading and is not repaired.
+- Obsidian caches Reading Mode output. Close and reopen the note after a plugin reload.
+- Do not cross-window `instanceof` DOM classes (popout windows); use `nodeType`.
+- The section pairing for PDF export was verified against Obsidian's built-in export only. Other export plugins may give a different DOM.
+
 ## Multilingual Scene Heading Support
 
 Detected via `sceneHeadingPrefixesMap` in `src/editor/consts.ts`:
