@@ -1,4 +1,5 @@
-.markdown-source-view.fountain {
+.markdown-source-view.fountain,
+.markdown-preview-view .fountain-reading {
 	/* Screenplay font. */
 	--fountain-font-family: "Courier Prime", "Courier New", "Courier", monospace;
 
